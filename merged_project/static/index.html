@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Medical IA — Premium AI Healthcare Platform</title>
+<meta name="description" content="Medical IA — Premium AI healthcare platform: chat, voice, vision and nearby hospitals." />
+<link rel="stylesheet" href="./style.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js" defer></script>
+</head>
+<body>
+
+<!-- ===== Reusable SVG icon symbols ===== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-crescent" viewBox="0 0 24 24">
+      <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-dashboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/>
+      <rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>
+    </symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>
+    </symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/>
+    </symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>
+    </symbol>
+    <symbol id="i-hospital" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/><path d="M12 9v4M10 11h4"/>
+    </symbol>
+    <symbol id="i-history" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/>
+    </symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="3"/>
+      <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>
+    </symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+    </symbol>
+    <symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/>
+    </symbol>
+    <symbol id="i-paperclip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 12 12.5 20.5a5 5 0 0 1-7-7L14 5a3.5 3.5 0 1 1 5 5l-8.5 8.5a2 2 0 1 1-2.8-2.8L15 9"/>
+    </symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/>
+    </symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>
+      <path d="M12 9v4M12 17h.01"/>
+    </symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.7-7.5 1.1-1.1a5.5 5.5 0 0 0 0-7.8z"/>
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 6 6 18M6 6l12 12"/>
+    </symbol>
+    <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l14 8-14 8z"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>
+    </symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12h14M13 5l7 7-7 7"/>
+    </symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+    </symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- Particles background canvas -->
+<canvas id="particles"></canvas>
+
+<!-- ============ LANDING PAGE ============ -->
+<section id="landing" class="landing">
+  <header class="landing-nav">
+    <div class="brand">
+      <div class="brand-logo">
+        <svg class="logo-svg" width="26" height="26" viewBox="0 0 24 24"><use href="#i-crescent"/></svg>
+      </div>
+      <div class="brand-text"><h1>Medical <span>IA</span></h1></div>
+    </div>
+    <nav class="landing-links">
+      <a href="#features">Features</a>
+      <a href="#stats">Platform</a>
+      <button class="btn-pill" id="enter-app-top">Launch App <svg class="ico" width="14" height="14"><use href="#i-arrow"/></svg></button>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <div class="hero-left">
+      <div class="pill-tag"><span class="dot-live"></span> Powered by Multi-Agent AI</div>
+      <h1 class="hero-title">
+        The future of <span class="grad-text">medical intelligence</span> is here.
+      </h1>
+      <p class="hero-sub">
+        Medical IA combines conversational AI, voice triage and computer vision to bring premium clinical guidance — instantly, securely, and in your language.
+      </p>
+      <div class="hero-cta">
+        <button class="btn-glow" data-launch="chat">
+          <svg class="ico" width="18" height="18"><use href="#i-chat"/></svg> Start Chat
+        </button>
+        <button class="btn-ghost-glow" data-launch="voice">
+          <svg class="ico" width="18" height="18"><use href="#i-mic"/></svg> Voice Assistant
+        </button>
+        <button class="btn-ghost-glow" data-launch="vision">
+          <svg class="ico" width="18" height="18"><use href="#i-eye"/></svg> Vision AI
+        </button>
+      </div>
+      <div class="hero-trust">
+        <div><strong>24/7</strong><span>AI availability</span></div>
+        <div><strong>3</strong><span>Languages</span></div>
+        <div><strong>EN · AR · FR</strong><span>Multilingual</span></div>
+      </div>
+    </div>
+
+    <div class="hero-right">
+      <div class="hero-orb-wrap">
+        <div class="hero-orb">
+          <div class="ho-core">
+            <svg class="logo-svg" width="64" height="64" viewBox="0 0 24 24"><use href="#i-crescent"/></svg>
+          </div>
+          <div class="ho-ring r1"></div>
+          <div class="ho-ring r2"></div>
+          <div class="ho-ring r3"></div>
+        </div>
+        <div class="float-card fc1">
+          <svg class="ico" width="16" height="16"><use href="#i-heart"/></svg>
+          <div><small>HEART RATE</small><strong>72 bpm</strong></div>
+        </div>
+        <div class="float-card fc2">
+          <svg class="ico" width="16" height="16"><use href="#i-shield"/></svg>
+          <div><small>SECURE</small><strong>End-to-end</strong></div>
+        </div>
+        <div class="float-card fc3">
+          <svg class="ico" width="16" height="16"><use href="#i-spark"/></svg>
+          <div><small>AI ENGINE</small><strong>Online</strong></div>
+        </div>
+        <div class="hero-ecg">
+          <svg viewBox="0 0 600 100" preserveAspectRatio="none">
+            <polyline class="ecg-line" points="0,50 80,50 100,50 120,15 140,85 160,50 240,50 260,50 280,15 300,85 320,50 400,50 420,50 440,15 460,85 480,50 560,50 580,50 600,50"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="features" id="features">
+    <div class="feat-card" data-launch="chat">
+      <div class="feat-ico"><svg class="ico" width="22" height="22"><use href="#i-chat"/></svg></div>
+      <h3>Conversational AI</h3>
+      <p>Describe symptoms in natural language and receive a clinical-grade triage in seconds.</p>
+      <span class="feat-go">Open chat <svg class="ico" width="14" height="14"><use href="#i-arrow"/></svg></span>
+    </div>
+    <div class="feat-card" data-launch="voice">
+      <div class="feat-ico"><svg class="ico" width="22" height="22"><use href="#i-mic"/></svg></div>
+      <h3>Voice Assistant</h3>
+      <p>Hands-free triage with real-time speech recognition — ideal for emergency situations.</p>
+      <span class="feat-go">Activate voice <svg class="ico" width="14" height="14"><use href="#i-arrow"/></svg></span>
+    </div>
+    <div class="feat-card" data-launch="vision">
+      <div class="feat-ico"><svg class="ico" width="22" height="22"><use href="#i-eye"/></svg></div>
+      <h3>Medical Vision</h3>
+      <p>Upload an image and let the AI assist with rapid visual evaluation.</p>
+      <span class="feat-go">Analyze image <svg class="ico" width="14" height="14"><use href="#i-arrow"/></svg></span>
+    </div>
+    <div class="feat-card" data-launch="hospitals">
+      <div class="feat-ico"><svg class="ico" width="22" height="22"><use href="#i-hospital"/></svg></div>
+      <h3>Nearby Hospitals</h3>
+      <p>Interactive map of healthcare facilities with emergency highlighting.</p>
+      <span class="feat-go">Open map <svg class="ico" width="14" height="14"><use href="#i-arrow"/></svg></span>
+    </div>
+  </div>
+
+  <div class="landing-stats" id="stats">
+    <div><strong data-count="98">0</strong><small>% Accuracy target</small></div>
+    <div><strong data-count="3">0</strong><small>AI Agents</small></div>
+    <div><strong data-count="24">0</strong><small>/7 Availability</small></div>
+    <div><strong data-count="100">0</strong><small>% Privacy first</small></div>
+  </div>
+
+  <footer class="landing-foot">
+    <span>© Medical IA — Premium AI Healthcare Platform</span>
+  </footer>
+</section>
+
+<!-- ============ APP ============ -->
+<!-- The app section has been moved to app.html -->
+
+<script src="./script.js" defer></script>
+</body>
+</html>

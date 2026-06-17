@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Medical IA — Premium AI Healthcare Platform</title>
+<meta name="description" content="Medical IA — Premium AI healthcare platform: chat, voice, vision and nearby hospitals." />
+<link rel="stylesheet" href="style.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js" defer></script>
+</head>
+<body>
+
+<!-- ===== Reusable SVG icon symbols ===== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-crescent" viewBox="0 0 24 24">
+      <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-dashboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/>
+      <rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>
+    </symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>
+    </symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/>
+    </symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>
+    </symbol>
+    <symbol id="i-hospital" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/><path d="M12 9v4M10 11h4"/>
+    </symbol>
+    <symbol id="i-history" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/>
+    </symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="3"/>
+      <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>
+    </symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+    </symbol>
+    <symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/>
+    </symbol>
+    <symbol id="i-paperclip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 12 12.5 20.5a5 5 0 0 1-7-7L14 5a3.5 3.5 0 1 1 5 5l-8.5 8.5a2 2 0 1 1-2.8-2.8L15 9"/>
+    </symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/>
+    </symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>
+      <path d="M12 9v4M12 17h.01"/>
+    </symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.7-7.5 1.1-1.1a5.5 5.5 0 0 0 0-7.8z"/>
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 6 6 18M6 6l12 12"/>
+    </symbol>
+    <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l14 8-14 8z"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>
+    </symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12h14M13 5l7 7-7 7"/>
+    </symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+    </symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- Particles background canvas -->
+<canvas id="particles"></canvas>
+
+<!-- ============ LANDING PAGE ============ -->
+<section id="landing" class="landing">
+  <header class="landing-nav">
+    <div class="brand">
+      <div class="brand-logo">
+        <svg class="logo-svg" width="26" height="26" viewBox="0 0 24 24"><use href="#i-crescent"/></svg>
+      </div>
+      <div class="brand-text"><h1>Medical <span>IA</span></h1></div>
+    </div>
+    <nav class="landing-links">
+      <a href="#features">Features</a>
+      <a href="#stats">Platform</a>
+      <button class="btn-pill" id="enter-app-top">Launch App <svg class="ico" width="14" height="14"><use href="#i-arrow"/></svg></button>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <div class="hero-left">
+      <div class="pill-tag"><span class="dot-live"></span> Powered by Multi-Agent AI</div>
+      <h1 class="hero-title">
+        The future of <span class="grad-text">medical intelligence</span> is here.
+      </h1>
+      <p class="hero-sub">
+        Medical IA combines conversational AI, voice triage and computer vision to bring premium clinical guidance — instantly, securely, and in your language.
+      </p>
+      <div class="hero-cta">
+        <button class="btn-glow" data-launch="chat">
+          <svg class="ico" width="18" height="18"><use href="#i-chat"/></svg> Start Chat
+        </button>
+        <button class="btn-ghost-glow" data-launch="voice">
+          <svg class="ico" width="18" height="18"><use href="#i-mic"/></svg> Voice Assistant
+        </button>
+        <button class="btn-ghost-glow" data-launch="vision">
+          <svg class="ico" width="18" height="18"><use href="#i-eye"/></svg> Vision AI
+        </button>
+      </div>
+      <div class="hero-trust">
+        <div><strong>24/7</strong><span>AI availability</span></div>
+        <div><strong>3</strong><span>Languages</span></div>
+        <div><strong>EN · AR · FR</strong><span>Multilingual</span></div>
+      </div>
+    </div>
+
+    <div class="hero-right">
+      <div class="hero-orb-wrap">
+        <div class="hero-orb">
+          <div class="ho-core">
+            <svg class="logo-svg" width="64" height="64" viewBox="0 0 24 24"><use href="#i-crescent"/></svg>
+          </div>
+          <div class="ho-ring r1"></div>
+          <div class="ho-ring r2"></div>
+          <div class="ho-ring r3"></div>
+        </div>
+        <div class="float-card fc1">
+          <svg class="ico" width="16" height="16"><use href="#i-heart"/></svg>
+          <div><small>HEART RATE</small><strong>72 bpm</strong></div>
+        </div>
+        <div class="float-card fc2">
+          <svg class="ico" width="16" height="16"><use href="#i-shield"/></svg>
+          <div><small>SECURE</small><strong>End-to-end</strong></div>
+        </div>
+        <div class="float-card fc3">
+          <svg class="ico" width="16" height="16"><use href="#i-spark"/></svg>
+          <div><small>AI ENGINE</small><strong>Online</strong></div>
+        </div>
+        <div class="hero-ecg">
+          <svg viewBox="0 0 600 100" preserveAspectRatio="none">
+            <polyline class="ecg-line" points="0,50 80,50 100,50 120,15 140,85 160,50 240,50 260,50 280,15 300,85 320,50 400,50 420,50 440,15 460,85 480,50 560,50 580,50 600,50"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="features" id="features">
+    <div class="feat-card" data-launch="chat">
+      <div class="feat-ico"><svg class="ico" width="22" height="22"><use href="#i-chat"/></svg></div>
+      <h3>Conversational AI</h3>
+      <p>Describe symptoms in natural language and receive a clinical-grade triage in seconds.</p>
+      <span class="feat-go">Open chat <svg class="ico" width="14" height="14"><use href="#i-arrow"/></svg></span>
+    </div>
+    <div class="feat-card" data-launch="voice">
+      <div class="feat-ico"><svg class="ico" width="22" height="22"><use href="#i-mic"/></svg></div>
+      <h3>Voice Assistant</h3>
+      <p>Hands-free triage with real-time speech recognition — ideal for emergency situations.</p>
+      <span class="feat-go">Activate voice <svg class="ico" width="14" height="14"><use href="#i-arrow"/></svg></span>
+    </div>
+    <div class="feat-card" data-launch="vision">
+      <div class="feat-ico"><svg class="ico" width="22" height="22"><use href="#i-eye"/></svg></div>
+      <h3>Medical Vision</h3>
+      <p>Upload an image and let the AI assist with rapid visual evaluation.</p>
+      <span class="feat-go">Analyze image <svg class="ico" width="14" height="14"><use href="#i-arrow"/></svg></span>
+    </div>
+    <div class="feat-card" data-launch="hospitals">
+      <div class="feat-ico"><svg class="ico" width="22" height="22"><use href="#i-hospital"/></svg></div>
+      <h3>Nearby Hospitals</h3>
+      <p>Interactive map of healthcare facilities with emergency highlighting.</p>
+      <span class="feat-go">Open map <svg class="ico" width="14" height="14"><use href="#i-arrow"/></svg></span>
+    </div>
+  </div>
+
+  <div class="landing-stats" id="stats">
+    <div><strong data-count="98">0</strong><small>% Accuracy target</small></div>
+    <div><strong data-count="3">0</strong><small>AI Agents</small></div>
+    <div><strong data-count="24">0</strong><small>/7 Availability</small></div>
+    <div><strong data-count="100">0</strong><small>% Privacy first</small></div>
+  </div>
+
+  <footer class="landing-foot">
+    <span>© Medical IA — Premium AI Healthcare Platform</span>
+  </footer>
+</section>
+
+<!-- ============ APP ============ -->
+<div class="app" id="app" hidden>
+  <aside class="sidebar">
+    <div class="brand" data-launch="home" style="cursor:pointer">
+      <div class="brand-logo">
+        <svg class="logo-svg" width="28" height="28" viewBox="0 0 24 24"><use href="#i-crescent"/></svg>
+      </div>
+      <div class="brand-text">
+        <h1>Medical <span>IA</span></h1>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-item active" data-page="dashboard"><svg class="ico" width="18" height="18"><use href="#i-dashboard"/></svg> Dashboard</button>
+      <button class="nav-item" data-page="chat"><svg class="ico" width="18" height="18"><use href="#i-chat"/></svg> Chat Assistant</button>
+      <button class="nav-item" data-page="voice"><svg class="ico" width="18" height="18"><use href="#i-mic"/></svg> Voice Assistant</button>
+      <button class="nav-item" data-page="vision"><svg class="ico" width="18" height="18"><use href="#i-eye"/></svg> Vision AI</button>
+      <button class="nav-item" data-page="hospitals"><svg class="ico" width="18" height="18"><use href="#i-hospital"/></svg> Hospitals</button>
+      <button class="nav-item" data-page="history"><svg class="ico" width="18" height="18"><use href="#i-history"/></svg> History</button>
+      <button class="nav-item" data-page="settings"><svg class="ico" width="18" height="18"><use href="#i-settings"/></svg> Settings</button>
+    </nav>
+
+    <div class="sidebar-foot" id="backend-status">
+      <div class="status-dot" id="status-dot"></div>
+      <div>
+        <strong id="status-label">Backend not configured</strong>
+        <small id="status-sub">Set the URL in Settings</small>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar glass">
+      <h1 class="topbar-title">
+        <svg class="ico" width="16" height="16" style="color:var(--red)"><use href="#i-crescent"/></svg>
+        Medical IA
+      </h1>
+      <div class="topbar-actions">
+        <button class="icon-btn" data-launch="home" title="Back to Home">
+          <svg class="ico" width="18" height="18"><use href="#i-arrow"/></svg>
+        </button>
+        <button class="icon-btn" id="refresh-stats" title="Refresh">
+          <svg class="ico" width="18" height="18"><use href="#i-refresh"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="notifications" class="notifications"></div>
+
+    <!-- Dashboard -->
+    <section class="page active" data-page="dashboard">
+      <div class="page-head">
+        <h2>Dashboard</h2>
+        <p>Real-time overview of the Medical IA platform.</p>
+      </div>
+
+      <div class="grid stats">
+        <div class="card glass stat hover-lift">
+          <div class="stat-icon red pulse-soft"><svg class="ico" width="18" height="18"><use href="#i-heart"/></svg></div>
+          <div>
+            <small>Backend Status</small>
+            <h3 id="stat-backend">—</h3>
+            <span class="trend" id="stat-backend-sub">Pending</span>
+          </div>
+        </div>
+        <div class="card glass stat hover-lift">
+          <div class="stat-icon"><svg class="ico" width="18" height="18"><use href="#i-chat"/></svg></div>
+          <div>
+            <small>Conversations</small>
+            <h3 id="stat-convos" class="count">—</h3>
+            <span class="trend" id="stat-convos-sub">Local session</span>
+          </div>
+        </div>
+        <div class="card glass stat hover-lift">
+          <div class="stat-icon"><svg class="ico" width="18" height="18"><use href="#i-hospital"/></svg></div>
+          <div>
+            <small>Hospitals Loaded</small>
+            <h3 id="stat-hospitals" class="count">—</h3>
+            <span class="trend" id="stat-hospitals-sub">Database</span>
+          </div>
+        </div>
+        <div class="card glass stat hover-lift">
+          <div class="stat-icon"><svg class="ico" width="18" height="18"><use href="#i-alert"/></svg></div>
+          <div>
+            <small>Emergencies Detected</small>
+            <h3 id="stat-alerts" class="count">0</h3>
+            <span class="trend">Current session</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid two">
+        <div class="card glass">
+          <div class="card-head">
+            <h3>AI Heartbeat</h3>
+            <span class="badge ok" id="ecg-badge">Pending</span>
+          </div>
+          <div class="ecg">
+            <svg viewBox="0 0 600 120" preserveAspectRatio="none">
+              <polyline class="ecg-line" points="0,60 60,60 80,60 100,20 120,100 140,60 200,60 220,60 240,20 260,100 280,60 360,60 380,60 400,20 420,100 440,60 520,60 540,60 560,20 580,100 600,60"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="card glass">
+          <div class="card-head">
+            <h3>Live Activity</h3>
+            <button class="link" data-goto="chat">Open chat →</button>
+          </div>
+          <ul id="recent-convos" class="list timeline">
+            <li class="empty">No conversations recorded.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card glass emergency-banner" id="dashboard-emergency" hidden>
+        <svg class="ico" width="18" height="18"><use href="#i-alert"/></svg>
+        <strong>Active emergency alert</strong> — Check the Hospitals page.
+      </div>
+    </section>
+
+    <!-- Chat -->
+    <section class="page" data-page="chat">
+      <div class="page-head">
+        <h2>Chat Assistant</h2>
+        <p>Describe your symptoms — responses in English, العربية or Français.</p>
+      </div>
+
+      <div id="emergency-banner" class="emergency-banner" hidden>
+        <svg class="ico" width="18" height="18"><use href="#i-alert"/></svg>
+        <strong>High-risk situation detected.</strong> Call <a href="tel:141">141 (SAMU)</a>.
+      </div>
+
+      <div class="card glass chat-card">
+        <div id="chat-messages" class="chat-messages"></div>
+
+        <form id="chat-form" class="chat-input">
+          <label class="upload-btn" title="Attach an image">
+            <svg class="ico" width="18" height="18"><use href="#i-paperclip"/></svg>
+            <input type="file" id="chat-image" accept="image/*" hidden />
+          </label>
+          <input id="chat-text" type="text" placeholder="Describe your symptoms…" autocomplete="off" />
+          <button type="submit" class="send-btn" aria-label="Send">
+            <svg class="ico" width="18" height="18"><use href="#i-send"/></svg>
+          </button>
+        </form>
+        <div id="image-preview-bar" class="image-preview-bar" hidden>
+          <img id="image-preview" alt="preview"/>
+          <button type="button" id="remove-image" aria-label="Remove">
+            <svg class="ico" width="18" height="18"><use href="#i-close"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Voice -->
+    <section class="page" data-page="voice">
+      <div class="page-head">
+        <h2>Voice Assistant</h2>
+        <p>Browser voice recognition connected to the AI agent.</p>
+      </div>
+
+      <div class="card glass voice-card">
+        <div class="orb" id="voice-orb">
+          <div class="orb-core">
+            <svg class="logo-svg" width="42" height="42" viewBox="0 0 24 24"><use href="#i-mic"/></svg>
+          </div>
+          <div class="orb-ring r1"></div>
+          <div class="orb-ring r2"></div>
+          <div class="orb-ring r3"></div>
+        </div>
+
+        <div class="waveform" id="waveform">
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+
+        <div class="voice-controls">
+          <button id="voice-start" class="btn primary"><svg class="ico" width="18" height="18"><use href="#i-play"/></svg> Start</button>
+          <button id="voice-stop" class="btn ghost" disabled><svg class="ico" width="18" height="18"><use href="#i-stop"/></svg> Stop</button>
+        </div>
+
+        <div class="voice-status">
+          <span class="mic-status" id="mic-status">Microphone Inactive</span>
+        </div>
+
+        <div class="transcription">
+          <h4>Transcription</h4>
+          <div id="transcription" class="trans-box">Waiting…</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Vision -->
+    <section class="page" data-page="vision">
+      <div class="page-head">
+        <h2>Medical Vision AI</h2>
+        <p>Drag & drop a medical image for instant AI analysis.</p>
+      </div>
+
+      <div class="grid two">
+        <div class="card glass">
+          <div id="dropzone" class="dropzone">
+            <input type="file" id="vision-file" accept="image/*" hidden />
+            <div class="dz-inner">
+              <div class="dz-icon"><svg class="ico-lg" width="36" height="36"><use href="#i-upload"/></svg></div>
+              <strong>Drag an image here</strong>
+              <small>or click to browse</small>
+            </div>
+            <img id="vision-preview" alt="preview" hidden />
+          </div>
+          <button id="vision-analyze" class="btn primary full" disabled>
+            <svg class="ico" width="16" height="16"><use href="#i-spark"/></svg> Analyze Image
+          </button>
+        </div>
+
+        <div class="card glass analysis-panel">
+          <h3>Medical Report</h3>
+          <div id="vision-result" class="analysis-empty">
+            <div class="empty-illust">
+              <svg class="ico-lg" width="48" height="48"><use href="#i-eye"/></svg>
+            </div>
+            <p>AI results will appear here once you analyze an image.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Hospitals -->
+    <section class="page" data-page="hospitals">
+      <div class="page-head">
+        <h2>Nearby Hospitals</h2>
+        <p>Healthcare facilities loaded from the backend.</p>
+      </div>
+
+      <div class="grid hospitals-grid">
+        <div class="card glass map-card">
+          <div id="map"></div>
+        </div>
+        <div class="card glass">
+          <h3>Facilities</h3>
+          <ul id="hospital-list" class="list hospitals-list">
+            <li class="empty">Loading…</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- History -->
+    <section class="page" data-page="history">
+      <div class="page-head">
+        <h2>Session History</h2>
+        <p>Conversations stored locally in this browser.</p>
+      </div>
+      <div class="card glass">
+        <div class="search-wrap">
+          <svg class="ico" width="18" height="18"><use href="#i-search"/></svg>
+          <input id="history-search" class="search-input" placeholder="Search history…" />
+        </div>
+        <ul id="history-list" class="list">
+          <li class="empty">No history for this session.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Settings -->
+    <section class="page" data-page="settings">
+      <div class="page-head">
+        <h2>Settings</h2>
+        <p>Backend connection and interface preferences.</p>
+      </div>
+      <div class="card glass">
+        <label class="field">
+          <span>Backend URL</span>
+          <input id="backend-url" type="text" placeholder="https://your-api.example.com" />
+          <small class="hint">The agent will be called at <code>POST &lt;URL&gt;/agent</code>.</small>
+        </label>
+        <label class="field">
+          <span>Interface Language</span>
+          <select id="lang">
+            <option value="en">English</option>
+            <option value="fr">Français</option>
+            <option value="ar">العربية (RTL)</option>
+          </select>
+        </label>
+        <div class="row-actions">
+          <button id="save-settings" class="btn primary">Save</button>
+          <button id="test-backend" class="btn ghost">Test Connection</button>
+        </div>
+        <div id="backend-test-result" class="hint" style="margin-top:10px"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="script.js" defer></script>
+</body>
+</html>
